@@ -1,0 +1,277 @@
+{
+  "generatedAt": "2026-08-31T00:59:47.026Z",
+  "health": {
+    "state": "READY",
+    "version": 1,
+    "documents": 12,
+    "chunks": 32,
+    "organizations": 2,
+    "lastBuiltAt": "2026-08-30T17:42:00.000Z",
+    "fingerprint": "f706d5e4b141ef01"
+  },
+  "evaluation": {
+    "id": "dcd70654-bff6-48fc-bd39-b3c0cdd99991",
+    "createdAt": "2026-08-31T00:59:47.024Z",
+    "status": "PASS",
+    "meanReciprocalRank": 1,
+    "recallAtFive": 1,
+    "ndcgAtFive": 1,
+    "aclLeaks": 0,
+    "cases": [
+      {
+        "id": "eval_failover",
+        "query": "How do we fail over a regional queue without duplicating customer actions?",
+        "expected": [
+          "doc_queue_failover"
+        ],
+        "returned": [
+          "doc_queue_failover",
+          "doc_queue_postmortem",
+          "doc_retention",
+          "doc_outage_comms",
+          "doc_sso_rollover"
+        ],
+        "reciprocalRank": 1,
+        "recallAtFive": 1,
+        "ndcgAtFive": 1,
+        "aclLeaks": 0,
+        "passed": true
+      },
+      {
+        "id": "eval_webhook_rotation",
+        "query": "What is the safe sequence for rotating webhook signing secrets?",
+        "expected": [
+          "doc_webhook_signing"
+        ],
+        "returned": [
+          "doc_webhook_signing",
+          "doc_sso_rollover",
+          "doc_queue_postmortem",
+          "doc_queue_failover",
+          "doc_retry_policy"
+        ],
+        "reciprocalRank": 1,
+        "recallAtFive": 1,
+        "ndcgAtFive": 1,
+        "aclLeaks": 0,
+        "passed": true
+      },
+      {
+        "id": "eval_sso_rollover",
+        "query": "How should support roll over a SAML certificate with a rollback window?",
+        "expected": [
+          "doc_sso_rollover"
+        ],
+        "returned": [
+          "doc_sso_rollover",
+          "doc_retention",
+          "doc_outage_comms",
+          "doc_webhook_signing",
+          "doc_queue_postmortem"
+        ],
+        "reciprocalRank": 1,
+        "recallAtFive": 1,
+        "ndcgAtFive": 1,
+        "aclLeaks": 0,
+        "passed": true
+      },
+      {
+        "id": "eval_deletion",
+        "query": "Which systems need receipts before a customer deletion is complete?",
+        "expected": [
+          "doc_retention"
+        ],
+        "returned": [
+          "doc_retention",
+          "doc_delivery_idempotency",
+          "doc_sso_rollover",
+          "doc_outage_comms",
+          "doc_queue_failover"
+        ],
+        "reciprocalRank": 1,
+        "recallAtFive": 1,
+        "ndcgAtFive": 1,
+        "aclLeaks": 0,
+        "passed": true
+      },
+      {
+        "id": "eval_invoice",
+        "query": "An invoice does not match usage rollups. What should finance rebuild?",
+        "expected": [
+          "doc_billing_reconcile"
+        ],
+        "returned": [
+          "doc_billing_reconcile",
+          "doc_webhook_signing"
+        ],
+        "reciprocalRank": 1,
+        "recallAtFive": 1,
+        "ndcgAtFive": 1,
+        "aclLeaks": 0,
+        "passed": true
+      },
+      {
+        "id": "eval_ranking",
+        "query": "How do lexical and semantic search ranks combine without leaking private documents?",
+        "expected": [
+          "doc_search_ranking"
+        ],
+        "returned": [
+          "doc_search_ranking",
+          "doc_sso_rollover",
+          "doc_retention",
+          "doc_billing_reconcile",
+          "doc_queue_failover"
+        ],
+        "reciprocalRank": 1,
+        "recallAtFive": 1,
+        "ndcgAtFive": 1,
+        "aclLeaks": 0,
+        "passed": true
+      }
+    ]
+  },
+  "sampleQuery": {
+    "queryId": "745da9e3-1bc3-4bb7-a10d-5463609eadcc",
+    "hits": [
+      {
+        "rank": 1,
+        "chunkId": "doc_queue_failover:3",
+        "documentId": "doc_queue_failover",
+        "title": "Regional queue failover runbook",
+        "path": "/runbooks/workflows/regional-queue-failover",
+        "kind": "runbook",
+        "heading": "Verification",
+        "excerpt": "The queue depth must fall while duplicate rejection remains visible.",
+        "citation": "/runbooks/workflows/regional-queue-failover#verification",
+        "updatedAt": "2026-08-22T14:00:00.000Z",
+        "scores": {
+          "lexical": 5.325,
+          "semantic": 0.4735,
+          "reciprocalRank": 0.0323,
+          "authority": 1,
+          "freshness": 0.9892,
+          "final": 0.8397
+        },
+        "matchedTerms": [
+          "queue",
+          "duplicate"
+        ]
+      },
+      {
+        "rank": 2,
+        "chunkId": "doc_queue_postmortem:1",
+        "documentId": "doc_queue_postmortem",
+        "title": "Postmortem: east queue lease collision",
+        "path": "/postmortems/2026-07-east-queue-lease",
+        "kind": "postmortem",
+        "heading": "Impact",
+        "excerpt": "Duplicate suppression prevented repeated customer actions, but delivery latency exceeded the support objective for 318 workflows.",
+        "citation": "/postmortems/2026-07-east-queue-lease#impact",
+        "updatedAt": "2026-07-17T20:30:00.000Z",
+        "scores": {
+          "lexical": 8.1334,
+          "semantic": 0.3393,
+          "reciprocalRank": 0.0315,
+          "authority": 0.84,
+          "freshness": 0.9402,
+          "final": 0.7949
+        },
+        "matchedTerms": [
+          "regional",
+          "duplicate",
+          "customer",
+          "action"
+        ]
+      },
+      {
+        "rank": 3,
+        "chunkId": "doc_retention:2",
+        "documentId": "doc_retention",
+        "title": "Customer data retention and deletion",
+        "path": "/policies/security/data-retention",
+        "kind": "policy",
+        "heading": "Deletion request",
+        "excerpt": "Verify the organization owner, create a deletion manifest, revoke active exports, and enqueue each storage boundary.",
+        "citation": "/policies/security/data-retention#deletion-request",
+        "updatedAt": "2026-08-09T18:00:00.000Z",
+        "scores": {
+          "lexical": 0.9828,
+          "semantic": 0.3937,
+          "reciprocalRank": 0.0284,
+          "authority": 0.99,
+          "freshness": 0.9716,
+          "final": 0.7674
+        },
+        "matchedTerms": []
+      },
+      {
+        "rank": 4,
+        "chunkId": "doc_outage_comms:2",
+        "documentId": "doc_outage_comms",
+        "title": "Customer incident communication guide",
+        "path": "/runbooks/support/incident-communications",
+        "kind": "runbook",
+        "heading": "Progress",
+        "excerpt": "Queue depth and error rate can support the update, but internal hostnames and customer identifiers never belong in the message.",
+        "citation": "/runbooks/support/incident-communications#progress",
+        "updatedAt": "2026-06-30T10:00:00.000Z",
+        "scores": {
+          "lexical": 2.8447,
+          "semantic": 0.3524,
+          "reciprocalRank": 0.0297,
+          "authority": 0.86,
+          "freshness": 0.9163,
+          "final": 0.7627
+        },
+        "matchedTerms": [
+          "queue",
+          "customer"
+        ]
+      },
+      {
+        "rank": 5,
+        "chunkId": "doc_sso_rollover:3",
+        "documentId": "doc_sso_rollover",
+        "title": "SAML certificate rollover",
+        "path": "/runbooks/identity/saml-certificate-rollover",
+        "kind": "runbook",
+        "heading": "Failure",
+        "excerpt": "If authentication drops, restore the previous key selection and preserve the failed assertion metadata without storing the assertion body.",
+        "citation": "/runbooks/identity/saml-certificate-rollover#failure",
+        "updatedAt": "2026-08-11T13:45:00.000Z",
+        "scores": {
+          "lexical": 3.4127,
+          "semantic": 0.2151,
+          "reciprocalRank": 0.0281,
+          "authority": 0.97,
+          "freshness": 0.9741,
+          "final": 0.7598
+        },
+        "matchedTerms": [
+          "fail"
+        ]
+      }
+    ],
+    "trace": {
+      "query": "How do we fail over a regional queue without duplicating customer actions?",
+      "normalizedTerms": [
+        "do",
+        "fail",
+        "over",
+        "regional",
+        "queue",
+        "duplicate",
+        "customer",
+        "action"
+      ],
+      "totalChunks": 32,
+      "aclExcluded": 2,
+      "eligibleChunks": 30,
+      "lexicalCandidates": 20,
+      "semanticCandidates": 20,
+      "fusedCandidates": 23,
+      "durationMs": 0.8
+    }
+  }
+}
