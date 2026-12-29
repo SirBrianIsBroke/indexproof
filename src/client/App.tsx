@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { EvaluationReport, Overview, SearchHit, SearchResponse } from '../core/types.js';
 
 const defaultQuery = 'How do we fail over a regional queue without duplicating customer actions?';
-const demoHeaders = { 'x-indexproof-key': 'local-indexproof' };
 
 const formatPercent = (value: number) => `${(value * 100).toFixed(1)}%`;
 const formatDate = (value: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value));
@@ -29,18 +28,30 @@ export function App() {
   const refresh = async () => {
     const next = await requestJson<Overview>('/api/overview');
     setOverview(next);
+    setGroups(current => {
+      const allowed = current.filter(group => next.groups.includes(group));
+      return current.length && !allowed.length ? next.groups : allowed;
+    });
     setSearch((current) => current ?? next.defaultSearch);
     setSelectedChunkId((current) => current ?? next.defaultSearch.hits[0]?.chunkId ?? null);
   };
 
   useEffect(() => {
-    void refresh().catch((caught: unknown) => setError(caught instanceof Error ? caught.message : 'Could not load Indexproof.'));
-    const events = new EventSource('/api/stream');
-    const reload = () => void refresh();
-    events.addEventListener('index.degraded', reload);
-    events.addEventListener('index.ready', reload);
-    events.addEventListener('evaluation.completed', reload);
-    return () => events.close();
+    let events: EventSource | undefined;
+    let disposed = false;
+    const reportError = (error: unknown) => setError(error instanceof Error ? error.message : 'Could not load Indexproof.');
+    const reload = () => void refresh().catch(reportError);
+    void refresh().then(() => {
+      if (disposed) return;
+      events = new EventSource('/api/stream');
+      events.addEventListener('index.degraded', reload);
+      events.addEventListener('index.ready', reload);
+      events.addEventListener('evaluation.completed', reload);
+    }).catch(reportError);
+    return () => {
+      disposed = true;
+      events?.close();
+    };
   }, []);
 
   const selectedHit = useMemo<SearchHit | null>(() => {
@@ -77,7 +88,7 @@ export function App() {
     setError(null);
     try {
       const url = action === 'evaluate' ? '/api/evaluations/run' : `/api/index/${action}`;
-      const result = await requestJson<EvaluationReport | { evaluation: EvaluationReport }>(url, { method: 'POST', headers: demoHeaders });
+      const result = await requestJson<EvaluationReport | { evaluation: EvaluationReport }>(url, { method: 'POST' });
       const evaluation = 'evaluation' in result ? result.evaluation : result;
       setNotice(action === 'damage' ? 'A source document vanished from the derived index. The release gate caught it.' : action === 'rebuild' ? 'Index rebuilt from canonical documents. Evidence restored.' : `Evaluation complete: ${evaluation.status}.`);
       await refresh();
@@ -157,7 +168,7 @@ export function App() {
             </div>
             <div className="scope-row">
               <span>ACCESS LENS</span>
-              {['engineering', 'support', 'finance'].map((group) => (
+              {overview.groups.map((group) => (
                 <button className={groups.includes(group) ? 'scope active' : 'scope'} type="button" key={group} onClick={() => toggleGroup(group)}>{group.toUpperCase()}</button>
               ))}
               <small>{groups.length === 0 ? 'Select at least one group.' : 'Filters execute before retrieval.'}</small>

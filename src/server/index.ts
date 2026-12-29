@@ -7,7 +7,7 @@ const dataDirectory = resolve('.data');
 mkdirSync(dataDirectory, { recursive: true });
 
 const store = new IndexproofStore(resolve(dataDirectory, 'indexproof.db'));
-const app = buildApp(store);
+const app = await buildApp(store);
 const port = Number.parseInt(process.env.PORT ?? '3008', 10);
 const host = process.env.HOST ?? '127.0.0.1';
 

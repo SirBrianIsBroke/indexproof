@@ -16,7 +16,7 @@ Please do not open a public issue for a suspected access-control bypass, cross-t
 
 ## Trust boundaries
 
-Indexproof treats canonical documents, caller access context, and the local demo mutation key as trusted inputs owned by the host application.
+Canonical documents supply the access policy, even if the derived index is stale. The server grants the demo operator a fixed organization and group list. Sessions are local to one process. Event streams carry refresh notifications only. Health and evaluation totals describe the shared fictional corpus.
 
 The following are untrusted:
 
@@ -34,11 +34,11 @@ Access filters run before lexical statistics, semantic similarity, fusion, snipp
 
 Before using this design in production:
 
-- replace the demo group selector with verified identity and server-owned authorization claims;
-- remove the default mutation key and load a rotated secret from a managed secret store;
+- replace automatic enrollment with verified per-user grants;
+- load a rotated operator secret from a managed secret store;
 - bind destructive index actions to privileged roles and an approval trail;
 - enforce TLS and origin policy at the edge;
-- rate limit search and mutation routes;
+- coordinate request budgets across instances;
 - validate document type, size, origin, and content before ingestion;
 - isolate tenant indexes or enforce equivalent database-level policy;
 - encrypt source documents and backups at rest;

@@ -88,7 +88,7 @@ export function chunkDocument(document: SourceDocument): IndexedChunk[] {
   });
 }
 
-function canRead(chunk: IndexedChunk, context: SearchContext): boolean {
+export function canRead(chunk: Pick<SourceDocument, 'organizationId' | 'allowedGroups'>, context: SearchContext): boolean {
   if (chunk.organizationId !== context.organizationId) return false;
   if (chunk.allowedGroups.length === 0) return true;
   return chunk.allowedGroups.some((group) => context.groups.includes(group));

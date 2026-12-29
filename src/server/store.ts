@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import { randomUUID } from 'node:crypto';
-import { chunkDocument, hybridSearch, indexFingerprint } from '../core/retrieval.js';
+import { canRead, chunkDocument, hybridSearch, indexFingerprint } from '../core/retrieval.js';
 import { evaluateRetrieval } from '../core/evaluation.js';
 import type {
   AuditEntry,
@@ -12,7 +12,7 @@ import type {
   SearchResponse,
   SourceDocument
 } from '../core/types.js';
-import { evaluationCases, seedDocuments } from './seed.js';
+import { demoAccess, evaluationCases, seedDocuments } from './seed.js';
 
 type Listener = (event: { type: string; payload: unknown }) => void;
 
@@ -147,17 +147,21 @@ export class IndexproofStore {
   }
 
   private getChunks(): IndexedChunk[] {
-    const rows = this.db.prepare('SELECT * FROM chunks ORDER BY document_id, ordinal').all() as Array<Record<string, unknown>>;
+    const rows = this.db.prepare(`
+      SELECT c.*, d.organization_id AS source_org, d.allowed_groups_json AS source_groups
+      FROM chunks c JOIN documents d ON d.id = c.document_id
+      ORDER BY c.document_id, c.ordinal
+    `).all() as Array<Record<string, unknown>>;
     return rows.map((row) => ({
       id: String(row.id),
       documentId: String(row.document_id),
-      organizationId: String(row.organization_id),
+      organizationId: String(row.source_org),
       title: String(row.title),
       path: String(row.path),
       kind: row.kind as IndexedChunk['kind'],
       authority: Number(row.authority),
       updatedAt: String(row.updated_at),
-      allowedGroups: JSON.parse(String(row.allowed_groups_json)) as string[],
+      allowedGroups: JSON.parse(String(row.source_groups)) as string[],
       heading: String(row.heading),
       body: String(row.body),
       ordinal: Number(row.ordinal),
@@ -287,18 +291,27 @@ export class IndexproofStore {
     return { health, evaluation };
   }
 
-  getOverview(): Overview {
+  getOverview(access: SearchContext = demoAccess): Overview {
     const documents = this.getDocuments()
-      .filter((document) => document.organizationId === 'org_atlas' && !document.allowedGroups.includes('executive'))
+      .filter((document) => canRead(document, access))
       .map(({ id, title, path, kind, updatedAt, allowedGroups }) => ({ id, title, path, kind, updatedAt, allowedGroups }));
+    const visibleIds = new Set(documents.map(document => document.id));
+    const report = this.getLatestEvaluation();
+    const cases = report.cases.filter(item =>
+      [...item.expected, ...item.returned].every(id => visibleIds.has(id))
+    );
+    const groups = access.groups.filter(group => ['engineering', 'support'].includes(group));
     return {
+      groups: access.groups,
       health: this.getHealth(),
-      latestEvaluation: this.getLatestEvaluation(),
+      latestEvaluation: { ...report, cases },
       documents,
-      audit: this.getAudit(),
+      audit: this.getAudit().filter(entry =>
+        !entry.detail.documentId || visibleIds.has(String(entry.detail.documentId))
+      ),
       defaultSearch: this.search(
         'How do we fail over a regional queue without duplicating customer actions?',
-        { organizationId: 'org_atlas', groups: ['engineering', 'support'] }
+        { ...access, groups: groups.length ? groups : access.groups }
       )
     };
   }

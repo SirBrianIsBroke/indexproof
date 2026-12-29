@@ -16,7 +16,7 @@ Indexproof filters access before retrieval, runs independent lexical and semanti
 ## What it proves
 
 - Organization and group policy execute before either retrieval lane.
-- A keyword-stuffed document from another tenant cannot affect candidates, scores, traces, or citations.
+- A keyword-stuffed document from another tenant cannot enter candidates, scores or citations. The trace includes aggregate exclusion counts.
 - BM25-style lexical ranking protects exact operational language.
 - Deterministic semantic vectors recover related meaning without an external model dependency.
 - Reciprocal rank fusion combines lanes without pretending their raw scores share one scale.
@@ -79,13 +79,7 @@ Indexproof removes the failover runbook's derived chunks without changing its ca
 
 Select **Rebuild index** to regenerate every chunk and vector from canonical source documents. The gate returns to `PASS` and the recovery is appended to the audit trail.
 
-The mutation endpoints require the local demo header:
-
-```text
-x-indexproof-key: local-indexproof
-```
-
-Use `INDEXPROOF_DEMO_KEY` to replace that value outside the local demo.
+The overview opens an eight-hour demo session. The server grants Atlas engineering, support and finance access. Group buttons narrow those grants. Search, index actions and event streams require the cookie. Browser writes require an allowed origin. Set `INDEXPROOF_DEMO_KEY` to restrict index actions to an operator sending `x-indexproof-key`. The browser can still search. Set `INDEXPROOF_ORIGIN` for an HTTPS proxy.
 
 ## Architecture
 
@@ -157,7 +151,9 @@ The full gate passes only when every case passes.
 Example search:
 
 ```bash
-curl -X POST http://127.0.0.1:3008/api/search \
+cookies=$(mktemp)
+curl -c "$cookies" http://127.0.0.1:3008/api/overview
+curl -b "$cookies" -H 'Origin: http://127.0.0.1:3008' -X POST http://127.0.0.1:3008/api/search \
   -H 'content-type: application/json' \
   -d '{
     "query": "safe webhook signing secret rotation",
@@ -173,7 +169,7 @@ curl -X POST http://127.0.0.1:3008/api/search \
 - **Canonical-source rebuilds:** index repair cannot quietly invent missing content.
 - **Evaluation over anecdotes:** relevance is a versioned contract, not one impressive screenshot.
 - **SQLite WAL mode:** local writes, reads, audit history, and index recovery remain durable without infrastructure theater.
-- **Bounded API inputs:** search bodies are schema validated and capped at 128 KB.
+- **Bounded API inputs:** search bodies are schema validated and capped at 4 KiB.
 - **Minimal code commentary:** names, types, tests, and docs carry the explanation without turning every line into narration.
 
 ## Tests

@@ -125,6 +125,7 @@ export type AuditEntry = {
 };
 
 export type Overview = {
+  groups: string[];
   health: IndexHealth;
   latestEvaluation: EvaluationReport;
   documents: Array<Pick<SourceDocument, 'id' | 'title' | 'path' | 'kind' | 'updatedAt' | 'allowedGroups'>>;

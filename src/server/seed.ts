@@ -1,5 +1,10 @@
 import type { EvaluationCase, SourceDocument } from '../core/types.js';
 
+export const demoAccess = {
+  organizationId: 'org_atlas',
+  groups: ['engineering', 'support', 'finance']
+};
+
 export const seedDocuments: SourceDocument[] = [
   {
     id: 'doc_queue_failover',
